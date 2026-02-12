@@ -1,0 +1,4 @@
+gradio
+google-api-python-client
+textblob
+nltk
