@@ -1,5 +1,6 @@
-flask
 gradio
+transformers
+torch
 google-api-python-client
-textblob
-nltk
+matplotlib
+pandas
