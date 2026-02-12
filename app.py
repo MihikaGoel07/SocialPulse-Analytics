@@ -1,24 +1,35 @@
-from flask import Flask, render_template, request # type: ignore
-from googleapiclient.discovery import build # type: ignore
-from textblob import TextBlob # type: ignore
+import gradio as gr
+from transformers import pipeline
+from googleapiclient.discovery import build
+import matplotlib.pyplot as plt
+import pandas as pd
+from collections import Counter
 import re
 
-app = Flask(__name__)
+# 🔑 Add your YouTube API key
+API_KEY = "AIzaSyBdKZGLgz_FLX-hsfanOoi1vY0jyhxndiQ"
 
-import os
-API_KEY = os.getenv("AIzaSyBdKZGLgz_FLX-hsfanOoi1vY0jyhxndiQ")# type: ignore
+# 🤖 Load HuggingFace Sentiment Model
+sentiment_pipeline = pipeline("sentiment-analysis")
+
+# Extract video ID
 def extract_video_id(url):
-    pattern = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
-    match = re.search(pattern, url)
+    regex = r"(?:v=|\/)([0-9A-Za-z_-]{11}).*"
+    match = re.search(regex, url)
     return match.group(1) if match else None
 
-def get_comments(video_id, max_results=100):
+# Fetch YouTube comments
+def get_comments(video_url):
+    video_id = extract_video_id(video_url)
+    if not video_id:
+        return []
+
     youtube = build("youtube", "v3", developerKey=API_KEY)
 
     request = youtube.commentThreads().list(
         part="snippet",
         videoId=video_id,
-        maxResults=max_results,
+        maxResults=50,
         textFormat="plainText"
     )
 
@@ -31,55 +42,104 @@ def get_comments(video_id, max_results=100):
 
     return comments
 
-def analyze_sentiment(comments):
-    results = []
-    summary = {"Positive": 0, "Neutral": 0, "Negative": 0}
+# Analyze Comments
+def analyze(video_url):
+    comments = get_comments(video_url)
 
-    for c in comments[:20]:
-        polarity = TextBlob(c).sentiment.polarity
-        if polarity > 0:
-            sentiment = "Positive"
-        elif polarity < 0:
-            sentiment = "Negative"
+    if not comments:
+        return "Invalid URL or No Comments Found", None, None
+
+    sentiments = []
+    detailed_results = []
+
+    for comment in comments:
+        result = sentiment_pipeline(comment[:512])[0]
+        label = result["label"]
+
+        if label == "POSITIVE":
+            sentiments.append("Positive")
+        elif label == "NEGATIVE":
+            sentiments.append("Negative")
         else:
-            sentiment = "Neutral"
+            sentiments.append("Neutral")
 
-        summary[sentiment] += 1
-        results.append((c, sentiment))
+        detailed_results.append([comment, label, result["score"]])
 
-    return results, summary
+    counts = Counter(sentiments)
+    total = sum(counts.values())
 
-@app.route("/", methods=["GET", "POST"])
-def home():
-    if request.method == "POST":
-        url = request.form.get("url")
-        video_id = extract_video_id(url)
+    positive = counts.get("Positive", 0)
+    negative = counts.get("Negative", 0)
+    neutral = counts.get("Neutral", 0)
 
-        if not video_id:
-            return render_template("index.html", error="Invalid YouTube URL")
+    sentiment_score = (positive - negative) / total if total > 0 else 0
 
-        try:
-            comments = get_comments(video_id)
-            analyzed_comments, summary = analyze_sentiment(comments)
-            return render_template(
-                "index.html",
-                comments=analyzed_comments,
-                summary=summary
-            )
+    # 📊 Pie Chart
+    labels = ["Positive", "Negative", "Neutral"]
+    sizes = [positive, negative, neutral]
 
-        except Exception as e:
-            return render_template("index.html", error=str(e))
+    fig, ax = plt.subplots()
+    wedges, texts, autotexts = ax.pie(
+        sizes,
+        autopct="%1.1f%%",
+        startangle=90
+    )
 
-    return render_template("index.html")
+    ax.axis("equal")
 
-if __name__ == "__main__":
-   app.run(host="0.0.0.0", port=7860)
+    # 📋 Table
+    df = pd.DataFrame(detailed_results, columns=["Comment", "Sentiment", "Confidence"])
+
+    summary = f"""
+✨ Total Comments: {total}
+
+🌸 Positive: {positive}
+💔 Negative: {negative}
+😐 Neutral: {neutral}
+
+📈 Sentiment Score = (Positive - Negative) / Total
+Sentiment Score: {sentiment_score:.2f}
+"""
+
+    return summary, fig, df
 
 
-import gradio as gr  # type: ignore
+# 🎨 Soft Feminine Professional Theme
+custom_css = """
+body {
+    background: linear-gradient(to right, #fce4ec, #e1bee7);
+    font-family: 'Poppins', sans-serif;
+}
+.gr-button {
+    background: linear-gradient(to right, #ce93d8, #f48fb1);
+    color: white;
+    border-radius: 10px;
+}
+"""
 
-def greet(name):
-    return "Hello " + name
+with gr.Blocks(css=custom_css, theme=gr.themes.Soft()) as demo:
 
-iface = gr.Interface(fn=greet, inputs="text", outputs="text")
-iface.launch()
+    gr.Markdown("""
+    # 🌸 SocialPulse AI  
+    ### Advanced YouTube Comment Sentiment Intelligence  
+    Powered by HuggingFace Transformers
+    """)
+
+    url_input = gr.Textbox(
+        label="Enter YouTube Video URL",
+        placeholder="Paste YouTube link..."
+    )
+
+    analyze_btn = gr.Button("Analyze Now")
+
+    summary_output = gr.Textbox(label="Sentiment Overview")
+    chart_output = gr.Plot(label="Sentiment Distribution")
+    table_output = gr.Dataframe(label="Detailed Comment Analysis")
+
+    analyze_btn.click(
+        analyze,
+        inputs=url_input,
+        outputs=[summary_output, chart_output, table_output]
+    )
+
+demo.launch()
