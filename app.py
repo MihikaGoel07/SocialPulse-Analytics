@@ -5,23 +5,36 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from collections import Counter
 import re
+import os
 
-# 🔑 Add your YouTube API key
-API_KEY = "AIzaSyBdKZGLgz_FLX-hsfanOoi1vY0jyhxndiQ"
+# 🔐 Secure API Key (Set in HuggingFace Secrets)
+API_KEY = os.getenv("YOUTUBE_API_KEY")
 
-# 🤖 Load HuggingFace Sentiment Model
-sentiment_pipeline = pipeline("sentiment-analysis")
+# Load model lazily (prevents startup crash)
+sentiment_pipeline = None
+
+def get_model():
+    global sentiment_pipeline
+    if sentiment_pipeline is None:
+        sentiment_pipeline = pipeline(
+            "sentiment-analysis",
+            model="distilbert-base-uncased-finetuned-sst-2-english",
+            device=-1
+        )
+    return sentiment_pipeline
+
 
 # Extract video ID
 def extract_video_id(url):
-    regex = r"(?:v=|\/)([0-9A-Za-z_-]{11}).*"
+    regex = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
     match = re.search(regex, url)
     return match.group(1) if match else None
+
 
 # Fetch YouTube comments
 def get_comments(video_url):
     video_id = extract_video_id(video_url)
-    if not video_id:
+    if not video_id or not API_KEY:
         return []
 
     youtube = build("youtube", "v3", developerKey=API_KEY)
@@ -35,67 +48,70 @@ def get_comments(video_url):
 
     response = request.execute()
 
-    comments = []
-    for item in response["items"]:
-        comment = item["snippet"]["topLevelComment"]["snippet"]["textDisplay"]
-        comments.append(comment)
+    comments = [
+        item["snippet"]["topLevelComment"]["snippet"]["textDisplay"]
+        for item in response.get("items", [])
+    ]
 
     return comments
 
-# Analyze Comments
+
+# Analyze comments
 def analyze(video_url):
+
     comments = get_comments(video_url)
 
     if not comments:
-        return "Invalid URL or No Comments Found", None, None
+        return "Invalid URL, Missing API Key, or No Comments Found.", None, None
+
+    model = get_model()
 
     sentiments = []
     detailed_results = []
 
     for comment in comments:
-        result = sentiment_pipeline(comment[:512])[0]
+        result = model(comment[:512])[0]
         label = result["label"]
+        score = result["score"]
 
         if label == "POSITIVE":
             sentiments.append("Positive")
-        elif label == "NEGATIVE":
-            sentiments.append("Negative")
         else:
-            sentiments.append("Neutral")
+            sentiments.append("Negative")
 
-        detailed_results.append([comment, label, result["score"]])
+        detailed_results.append([comment, label, round(score, 4)])
 
     counts = Counter(sentiments)
     total = sum(counts.values())
 
     positive = counts.get("Positive", 0)
     negative = counts.get("Negative", 0)
-    neutral = counts.get("Neutral", 0)
 
-    sentiment_score = (positive - negative) / total if total > 0 else 0
+    sentiment_score = (positive - negative) / total if total else 0
 
-    # 📊 Pie Chart
-    labels = ["Positive", "Negative", "Neutral"]
-    sizes = [positive, negative, neutral]
+    # Pie Chart
+    labels = ["Positive", "Negative"]
+    sizes = [positive, negative]
 
     fig, ax = plt.subplots()
-    wedges, texts, autotexts = ax.pie(
+    ax.pie(
         sizes,
+        labels=labels,
         autopct="%1.1f%%",
         startangle=90
     )
-
     ax.axis("equal")
 
-    # 📋 Table
-    df = pd.DataFrame(detailed_results, columns=["Comment", "Sentiment", "Confidence"])
+    df = pd.DataFrame(
+        detailed_results,
+        columns=["Comment", "Sentiment", "Confidence"]
+    )
 
     summary = f"""
 ✨ Total Comments: {total}
 
 🌸 Positive: {positive}
 💔 Negative: {negative}
-😐 Neutral: {neutral}
 
 📈 Sentiment Score = (Positive - Negative) / Total
 Sentiment Score: {sentiment_score:.2f}
@@ -104,25 +120,34 @@ Sentiment Score: {sentiment_score:.2f}
     return summary, fig, df
 
 
-# 🎨 Soft Feminine Professional Theme
+# 🎨 Premium Soft Feminine Styling
 custom_css = """
 body {
     background: linear-gradient(to right, #fce4ec, #e1bee7);
     font-family: 'Poppins', sans-serif;
 }
 .gr-button {
-    background: linear-gradient(to right, #ce93d8, #f48fb1);
+    background: linear-gradient(to right, #8e24aa, #d81b60);
     color: white;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 """
+
 
 with gr.Blocks(css=custom_css, theme=gr.themes.Soft()) as demo:
 
     gr.Markdown("""
-    # 🌸 SocialPulse AI  
-    ### Advanced YouTube Comment Sentiment Intelligence  
+    <h1 style='color:#4A148C; font-weight:700;'>
+    🌸 SocialPulse AI
+    </h1>
+
+    <h3 style='color:#6A1B9A; font-weight:500;'>
+    Advanced YouTube Comment Sentiment Intelligence
+    </h3>
+
+    <p style='color:#7B1FA2;'>
     Powered by HuggingFace Transformers
+    </p>
     """)
 
     url_input = gr.Textbox(
