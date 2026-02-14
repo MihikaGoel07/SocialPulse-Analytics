@@ -154,7 +154,9 @@ h1, h2, h3, h4, h5, h6, p, label, span, div {
 """
 
 
-with gr.Blocks(css=custom_css) as demo:
+with gr.Blocks() as demo:
+    demo.launch(css=custom_css)
+
 
 
     gr.Markdown("""
