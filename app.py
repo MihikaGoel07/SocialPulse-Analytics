@@ -131,27 +131,33 @@ Sentiment Score: {sentiment_score:.2f}
 # 🎨 Premium Soft Feminine Styling
 custom_css = """
 body {
-    background: linear-gradient(to right, #fce4ec, #f8bbd0);
+    background: linear-gradient(to right, #f8bbd0, #f48fb1);
     font-family: 'Poppins', sans-serif;
 }
 
-/* Force all text to dark blue */
-h1, h2, h3, h4, h5, h6, p, label, span, div {
-    color: #0D47A1 !important;
+/* Make all card text white */
+.gr-box, 
+.gr-panel, 
+.gr-markdown, 
+.gr-textbox, 
+.gr-dataframe, 
+.gr-html {
+    color: white !important;
+}
+
+/* Optional: make headings white too */
+h1, h2, h3, h4, h5, h6 {
+    color: white !important;
 }
 
 /* Buttons */
 .gr-button {
-    background: #f48fb1;
-    color: #0D47A1 !important;
+    background: linear-gradient(to right, #8e24aa, #d81b60);
+    color: white !important;
     border-radius: 12px;
-    font-weight: 600;
-}
-
-.gr-button:hover {
-    background: #f06292;
 }
 """
+
 
 
 with gr.Blocks() as demo:
