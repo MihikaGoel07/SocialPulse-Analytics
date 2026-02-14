@@ -135,31 +135,27 @@ body {
     font-family: 'Poppins', sans-serif;
 }
 
-/* Make all card text white */
+/* Make all text inside cards white */
 .gr-box, 
 .gr-panel, 
 .gr-markdown, 
 .gr-textbox, 
 .gr-dataframe, 
-.gr-html {
-    color: white !important;
-}
-
-/* Optional: make headings white too */
+.gr-html,
+span,
+p,
 h1, h2, h3, h4, h5, h6 {
     color: white !important;
 }
 
-/* Buttons */
+/* Button styling */
 .gr-button {
     background: linear-gradient(to right, #8e24aa, #d81b60);
     color: white !important;
     border-radius: 12px;
 }
 """
-span, p{
-    color: white !important;
-}
+
 
 
 
