@@ -132,12 +132,17 @@ custom_css = """
 body {
     background: linear-gradient(to right, #fce4ec, #f8bbd0);
     font-family: 'Poppins', sans-serif;
-    color: #0D47A1;  /* Dark Blue Text */
 }
 
+/* Force all text to dark blue */
+h1, h2, h3, h4, h5, h6, p, label, span, div {
+    color: #0D47A1 !important;
+}
+
+/* Buttons */
 .gr-button {
-    background: #f48fb1;  /* Soft pink button */
-    color: #0D47A1;       /* Dark blue text */
+    background: #f48fb1;
+    color: #0D47A1 !important;
     border-radius: 12px;
     font-weight: 600;
 }
@@ -146,6 +151,7 @@ body {
     background: #f06292;
 }
 """
+!important
 
 
 
@@ -153,9 +159,10 @@ with gr.Blocks() as demo:
 
 
     gr.Markdown("""
-    <h1 style='color:#4A148C; font-weight:700;'>
+    <h1 style='font-weight:700;'>
     🌸 SocialPulse AI
     </h1>
+    """)
 
     <h3 style='color:#6A1B9A; font-weight:500;'>
     Advanced YouTube Comment Sentiment Intelligence
