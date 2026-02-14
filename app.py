@@ -154,7 +154,8 @@ h1, h2, h3, h4, h5, h6, p, label, span, div {
 """
 
 
-with gr.Blocks() as demo:
+with gr.Blocks(css=custom_css) as demo:
+
 
     gr.Markdown("""
     <h1 style='font-weight:700;'>
@@ -189,10 +190,7 @@ with gr.Blocks() as demo:
 
 
 if __name__ == "__main__":
-    demo.launch(
-        css=custom_css,
-        theme=gr.themes.Soft(),
-        ssr_mode=False
-    )
+    demo.launch()
+
 
 
