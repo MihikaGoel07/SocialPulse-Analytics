@@ -130,15 +130,23 @@ Sentiment Score: {sentiment_score:.2f}
 # 🎨 Premium Soft Feminine Styling
 custom_css = """
 body {
-    background: linear-gradient(to right, #fce4ec, #e1bee7);
+    background: linear-gradient(to right, #fce4ec, #f8bbd0);
     font-family: 'Poppins', sans-serif;
+    color: #0D47A1;  /* Dark Blue Text */
 }
+
 .gr-button {
-    background: linear-gradient(to right, #8e24aa, #d81b60);
-    color: #0D47A1;
+    background: #f48fb1;  /* Soft pink button */
+    color: #0D47A1;       /* Dark blue text */
     border-radius: 12px;
+    font-weight: 600;
+}
+
+.gr-button:hover {
+    background: #f06292;
 }
 """
+
 
 
 with gr.Blocks() as demo:
