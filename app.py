@@ -134,7 +134,8 @@ body {
 """
 
 
-with gr.Blocks(css=custom_css, theme=gr.themes.Soft()) as demo:
+with gr.Blocks() as demo:
+
 
     gr.Markdown("""
     <h1 style='color:#4A148C; font-weight:700;'>
@@ -167,4 +168,10 @@ with gr.Blocks(css=custom_css, theme=gr.themes.Soft()) as demo:
         outputs=[summary_output, chart_output, table_output]
     )
 
-demo.launch()
+if __name__ == "__main__":
+    demo.launch(
+        css=custom_css,
+        theme=gr.themes.Soft(),
+        ssr_mode=False
+    )
+
