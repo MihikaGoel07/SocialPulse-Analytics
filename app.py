@@ -8,7 +8,7 @@ import re
 import os
 
 # 🔐 Secure API Key (Set in HuggingFace Secrets)
-API_KEY = os.getenv("YOUTUBE_API_KEY")
+API_KEY = os.getenv("AIzaSyBdKZGLgz_FLX-hsfanOoi1vY0jyhxndiQ")
 
 # Load model lazily (prevents startup crash)
 sentiment_pipeline = None
