@@ -135,16 +135,9 @@ body {
     font-family: 'Poppins', sans-serif;
 }
 
-/* Make all text inside cards white */
-.gr-box, 
-.gr-panel, 
-.gr-markdown, 
-.gr-textbox, 
-.gr-dataframe, 
-.gr-html,
-span,
-p,
-h1, h2, h3, h4, h5, h6 {
+/* Only change text inside dark containers */
+.gr-box *, 
+.gr-panel * {
     color: white !important;
 }
 
@@ -155,8 +148,6 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 """
-
-
 
 
 with gr.Blocks() as demo:
