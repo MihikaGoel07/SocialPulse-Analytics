@@ -1,6 +1,6 @@
 gradio
 transformers
+torch
 google-api-python-client
 matplotlib
 pandas
-torch
