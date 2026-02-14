@@ -128,6 +128,7 @@ Sentiment Score: {sentiment_score:.2f}
 
 
 # 🎨 Premium Soft Feminine Styling
+# 🎨 Premium Soft Feminine Styling
 custom_css = """
 body {
     background: linear-gradient(to right, #fce4ec, #f8bbd0);
@@ -151,25 +152,21 @@ h1, h2, h3, h4, h5, h6, p, label, span, div {
     background: #f06292;
 }
 """
-!important
-
 
 
 with gr.Blocks() as demo:
 
-
     gr.Markdown("""
     <h1 style='font-weight:700;'>
-    🌸 SocialPulse AI
+        🌸 SocialPulse AI
     </h1>
-    """)
 
-    <h3 style='color:#6A1B9A; font-weight:500;'>
-    Advanced YouTube Comment Sentiment Intelligence
+    <h3 style='font-weight:500;'>
+        Advanced YouTube Comment Sentiment Intelligence
     </h3>
 
-    <p style='color:#7B1FA2;'>
-    Powered by HuggingFace Transformers
+    <p>
+        Powered by HuggingFace Transformers
     </p>
     """)
 
@@ -190,10 +187,12 @@ with gr.Blocks() as demo:
         outputs=[summary_output, chart_output, table_output]
     )
 
+
 if __name__ == "__main__":
     demo.launch(
         css=custom_css,
         theme=gr.themes.Soft(),
         ssr_mode=False
     )
+
 
