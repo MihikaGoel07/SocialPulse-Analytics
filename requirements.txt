@@ -3,3 +3,4 @@ transformers
 google-api-python-client
 matplotlib
 pandas
+pytorch
