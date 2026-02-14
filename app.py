@@ -74,7 +74,9 @@ def analyze(video_url):
         label = result["label"]
         score = result["score"]
 
-        if label == "POSITIVE":
+        if score < 0.60:
+            sentiments.append("Neutral")
+        elif label == "POSITIVE":
             sentiments.append("Positive")
         else:
             sentiments.append("Negative")
@@ -86,12 +88,15 @@ def analyze(video_url):
 
     positive = counts.get("Positive", 0)
     negative = counts.get("Negative", 0)
+    neutral = counts.get("Neutral", 0)
+
 
     sentiment_score = (positive - negative) / total if total else 0
 
     # Pie Chart
-    labels = ["Positive", "Negative"]
-    sizes = [positive, negative]
+    labels = ["Positive", "Negative", "Neutral"]
+    sizes = [positive, negative, neutral]
+
 
     fig, ax = plt.subplots()
     ax.pie(
@@ -112,10 +117,12 @@ def analyze(video_url):
 
 🌸 Positive: {positive}
 💔 Negative: {negative}
+😐 Neutral: {neutral}
 
 📈 Sentiment Score = (Positive - Negative) / Total
 Sentiment Score: {sentiment_score:.2f}
 """
+
 
     return summary, fig, df
 
@@ -128,7 +135,7 @@ body {
 }
 .gr-button {
     background: linear-gradient(to right, #8e24aa, #d81b60);
-    color: white;
+    color: #0D47A1;
     border-radius: 12px;
 }
 """
