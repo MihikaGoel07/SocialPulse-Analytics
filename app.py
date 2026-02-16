@@ -7,10 +7,9 @@ from collections import Counter
 import re
 import os
 
-# 🔐 Secure API Key (Set in HuggingFace Secrets)
-API_KEY = os.getenv("AIzaSyBdKZGLgz_FLX-hsfanOoi1vY0jyhxndiQ")
+# 🔐 Correct way to load API key from HuggingFace Secrets
+API_KEY = os.getenv("YOUTUBE_API_KEY")
 
-# Load model lazily (prevents startup crash)
 sentiment_pipeline = None
 
 def get_model():
@@ -24,14 +23,12 @@ def get_model():
     return sentiment_pipeline
 
 
-# Extract video ID
 def extract_video_id(url):
     regex = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
     match = re.search(regex, url)
     return match.group(1) if match else None
 
 
-# Fetch YouTube comments
 def get_comments(video_url):
     video_id = extract_video_id(video_url)
     if not video_id or not API_KEY:
@@ -56,9 +53,7 @@ def get_comments(video_url):
     return comments
 
 
-# Analyze comments
 def analyze(video_url):
-
     comments = get_comments(video_url)
 
     if not comments:
@@ -90,13 +85,10 @@ def analyze(video_url):
     negative = counts.get("Negative", 0)
     neutral = counts.get("Neutral", 0)
 
-
     sentiment_score = (positive - negative) / total if total else 0
 
-    # Pie Chart
     labels = ["Positive", "Negative", "Neutral"]
     sizes = [positive, negative, neutral]
-
 
     fig, ax = plt.subplots()
     ax.pie(
@@ -119,25 +111,28 @@ def analyze(video_url):
 💔 Negative: {negative}
 😐 Neutral: {neutral}
 
-📈 Sentiment Score = (Positive - Negative) / Total
-Sentiment Score: {sentiment_score:.2f}
+📈 Sentiment Score: {sentiment_score:.2f}
 """
-
 
     return summary, fig, df
 
 
-# 🎨 Premium Soft Feminine Styling
-# 🎨 Premium Soft Feminine Styling
+# 🎨 CLEAN DARK CARD STYLING (FIXED)
 custom_css = """
 body {
     background: linear-gradient(to right, #f8bbd0, #f48fb1);
     font-family: 'Poppins', sans-serif;
 }
 
-/* Only change text inside dark containers */
-.gr-box *, 
-.gr-panel * {
+/* Make ONLY output boxes dark with white text */
+.gr-box {
+    background-color: #111111 !important;
+    color: white !important;
+    border-radius: 12px;
+}
+
+/* Fix text inside them */
+.gr-box * {
     color: white !important;
 }
 
@@ -150,23 +145,12 @@ body {
 """
 
 
-with gr.Blocks() as demo:
-    demo.launch(css=custom_css)
-
-
+with gr.Blocks(css=custom_css) as demo:
 
     gr.Markdown("""
-    <h1 style='font-weight:700;'>
-        🌸 SocialPulse AI
-    </h1>
-
-    <h3 style='font-weight:500;'>
-        Advanced YouTube Comment Sentiment Intelligence
-    </h3>
-
-    <p>
-        Powered by HuggingFace Transformers
-    </p>
+    <h1 style='font-weight:700;'>🌸 SocialPulse AI</h1>
+    <h3 style='font-weight:500;'>Advanced YouTube Comment Sentiment Intelligence</h3>
+    <p>Powered by HuggingFace Transformers</p>
     """)
 
     url_input = gr.Textbox(
@@ -189,6 +173,3 @@ with gr.Blocks() as demo:
 
 if __name__ == "__main__":
     demo.launch()
-
-
-
