@@ -133,7 +133,7 @@ body {
 
 /* Fix text inside them */
 .gr-box * {
-    color: white !important;
+    color: white ;
 }
 
 /* Button styling */
