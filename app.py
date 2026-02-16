@@ -148,10 +148,19 @@ body {
 with gr.Blocks(css=custom_css) as demo:
 
     gr.Markdown("""
-    <h1 style='font-weight:700;'>🌸 SocialPulse AI</h1>
-    <h3 style='font-weight:500;'>Advanced YouTube Comment Sentiment Intelligence</h3>
-    <p>Powered by HuggingFace Transformers</p>
+    <h1 style='font-weight:700; color:#0d1b2a;'>
+        🌸 SocialPulse AI
+    </h1>
+    
+    <h3 style='font-weight:500; color:#0d1b2a;'>
+        Advanced YouTube Comment Sentiment Intelligence
+    </h3>
+    
+    <p style='color:#0d1b2a;'>
+        Powered by HuggingFace Transformers
+    </p>
     """)
+
 
     url_input = gr.Textbox(
         label="Enter YouTube Video URL",
