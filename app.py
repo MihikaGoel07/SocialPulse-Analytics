@@ -127,7 +127,7 @@ body {
 /* Make ONLY output boxes dark with white text */
 .gr-box {
     background-color: #111111 !important;
-    color: white !important;
+    color: white ;
     border-radius: 12px;
 }
 
@@ -139,7 +139,7 @@ body {
 /* Button styling */
 .gr-button {
     background: linear-gradient(to right, #8e24aa, #d81b60);
-    color: white !important;
+    color: white;
     border-radius: 12px;
 }
 """
@@ -148,15 +148,15 @@ body {
 with gr.Blocks(css=custom_css) as demo:
 
     gr.Markdown("""
-    <h1 style='font-weight:700; color:#0d1b2a;'>
+    <h1 style='font-weight:700; color:#0d1b2a  !important;'>
         🌸 SocialPulse AI
     </h1>
     
-    <h3 style='font-weight:500; color:#0d1b2a;'>
+    <h3 style='font-weight:500; color:#0d1b2a  !important;'>
         Advanced YouTube Comment Sentiment Intelligence
     </h3>
     
-    <p style='color:#0d1b2a;'>
+    <p style='color:#0d1b2a  !important;'>
         Powered by HuggingFace Transformers
     </p>
     """)
