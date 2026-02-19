@@ -118,37 +118,35 @@ def analyze(video_url):
 
 
 # 🎨 CLEAN DARK CARD STYLING (FIXED)
-custom_css = """
+custom_css = 
 body {
     background: linear-gradient(to right, #f8bbd0, #f48fb1);
     font-family: 'Poppins', sans-serif;
 }
 
-/* Make ONLY output boxes dark with white text */
 .gr-box {
     background-color: #111111 !important;
-    color: white ;
     border-radius: 12px;
 }
 
-/* Fix text inside them */
-.gr-box * {
-    color: white ;
+.gr-textbox,
+.gr-dataframe,
+.gr-plot {
+    color: white !important;
 }
 
-/* Button styling */
 .gr-button {
     background: linear-gradient(to right, #8e24aa, #d81b60);
-    color: white;
+    color: white !important;
     border-radius: 12px;
 }
-"""
+
 
 
 with gr.Blocks() as demo:
 
 
-    gr.Markdown("""
+    gr.Markdown(
     <h1 style='font-weight:700; color:#0d1b2a  !important;'>
         🌸 SocialPulse AI
     </h1>
@@ -160,7 +158,7 @@ with gr.Blocks() as demo:
     <p style='color:#0d1b2a  !important;'>
         Powered by HuggingFace Transformers
     </p>
-    """)
+    )
 
 
     url_input = gr.Textbox(
