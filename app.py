@@ -8,21 +8,16 @@ import re
 import os
 import tempfile
 
-# 1. SETUP & API
+# 🔐 API & Model Setup
 API_KEY = os.getenv("YOUTUBE_API_KEY")
 sentiment_pipeline = None
 
 def get_model():
     global sentiment_pipeline
     if sentiment_pipeline is None:
-        sentiment_pipeline = pipeline(
-            "sentiment-analysis",
-            model="distilbert-base-uncased-finetuned-sst-2-english",
-            device=-1
-        )
+        sentiment_pipeline = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english", device=-1)
     return sentiment_pipeline
 
-# 2. UTILITY FUNCTIONS (Must be defined before they are used in analyze)
 def extract_video_id(url):
     regex = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
     match = re.search(regex, url)
@@ -30,119 +25,109 @@ def extract_video_id(url):
 
 def get_comments(video_url):
     video_id = extract_video_id(video_url)
-    if not video_id or not API_KEY:
-        return []
-
+    if not video_id or not API_KEY: return []
     youtube = build("youtube", "v3", developerKey=API_KEY)
     try:
-        request = youtube.commentThreads().list(
-            part="snippet",
-            videoId=video_id,
-            maxResults=50,
-            textFormat="plainText"
-        )
+        request = youtube.commentThreads().list(part="snippet", videoId=video_id, maxResults=50, textFormat="plainText")
         response = request.execute()
         return [item["snippet"]["topLevelComment"]["snippet"]["textDisplay"] for item in response.get("items", [])]
-    except Exception as e:
-        print(f"API Error: {e}")
-        return []
+    except: return []
 
-# 3. MAIN LOGIC
 def analyze(video_url):
     comments = get_comments(video_url)
-    if not comments:
-        return "⚠️ Error: Unable to fetch comments. Check URL or API Key.", None, None, None
+    if not comments: return "Error", None, None, None
 
     model = get_model()
     sentiments, detailed_results = [], []
 
     for comment in comments:
-        # Avoid issues with empty strings and truncate long comments
-        clean_comment = comment.strip()[:512]
-        if not clean_comment:
-            continue
-            
-        result = model(clean_comment)[0]
+        result = model(comment[:512])[0]
         label, score = result["label"], result["score"]
-
-        # Professional Neutral Logic
-        if score < 0.65:
-            final_sentiment = "Neutral"
-        elif label == "POSITIVE":
-            final_sentiment = "Positive"
-        else:
-            final_sentiment = "Negative"
-
-        sentiments.append(final_sentiment)
-        detailed_results.append([comment, final_sentiment, f"{score:.2%}"])
+        if score < 0.65: final = "Neutral"
+        elif label == "POSITIVE": final = "Positive"
+        else: final = "Negative"
+        sentiments.append(final)
+        detailed_results.append([comment, final, f"{score:.1%}"])
 
     counts = Counter(sentiments)
     total = len(sentiments)
-    pos, neg, neu = counts.get("Positive", 0), counts.get("Negative", 0), counts.get("Neutral", 0)
+    p, n, neu = counts.get("Positive", 0), counts.get("Negative", 0), counts.get("Neutral", 0)
 
-    # Professional Donut Chart
-    plt.rcParams['font.family'] = 'sans-serif'
+    # 📊 Premium Donut Chart
+    plt.style.use('ggplot')
     fig, ax = plt.subplots(figsize=(6, 4))
     fig.patch.set_facecolor('#ffffff') 
-    colors = ['#2b6cb0', '#e53e3e', '#718096'] # Navy, Red, Gray
-    ax.pie([pos, neg, neu], labels=["Positive", "Negative", "Neutral"], 
-           autopct="%1.1f%%", startangle=140, colors=colors, pctdistance=0.82)
-    
-    centre_circle = plt.Circle((0,0), 0.70, fc='white')
-    fig.gca().add_artist(centre_circle)
+    colors = ['#003366', '#d32f2f', '#cfd8dc'] 
+    wedges, texts, autotexts = ax.pie([p, n, neu], labels=["Pos", "Neg", "Neu"], autopct='%1.1f%%', 
+                                      startangle=140, colors=colors, pctdistance=0.75, 
+                                      textprops={'color':"#455a64", 'weight':'bold'})
+    plt.setp(autotexts, size=10, weight="bold", color="white")
+    ax.add_artist(plt.Circle((0,0), 0.70, fc='white'))
     ax.axis("equal")
 
-    # Dataframe & Export
-    df = pd.DataFrame(detailed_results, columns=["Comment", "Sentiment", "Confidence"])
-    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
-    df.to_csv(temp_file.name, index=False)
-
-    summary_html = f"""
-    <div style='display: flex; justify-content: space-around; text-align: center; color: #2d3748; padding: 10px;'>
-        <div><p style='color:#718096; margin:0;'>TOTAL</p><b>{total}</b></div>
-        <div><p style='color:#2b6cb0; margin:0;'>POSITIVE</p><b>{pos}</b></div>
-        <div><p style='color:#e53e3e; margin:0;'>NEGATIVE</p><b>{neg}</b></div>
-        <div><p style='color:#718096; margin:0;'>NEUTRAL</p><b>{neu}</b></div>
+    # 📈 Dashboard Metric Cards (HTML)
+    metrics_html = f"""
+    <div style='display: flex; gap: 15px; justify-content: space-between; margin-bottom: 20px;'>
+        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+            <p style='margin: 0; font-size: 13px; color: #64748b; font-weight: 600;'>TOTAL VOLUME</p>
+            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{total}</h2>
+        </div>
+        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid #003366; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+            <p style='margin: 0; font-size: 13px; color: #003366; font-weight: 600;'>POSITIVE REACH</p>
+            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{p}</h2>
+        </div>
+        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid #d32f2f; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+            <p style='margin: 0; font-size: 13px; color: #d32f2f; font-weight: 600;'>CRITICAL FEEDBACK</p>
+            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{n}</h2>
+        </div>
     </div>
     """
-    return summary_html, fig, df, temp_file.name
 
-# 4. UI ARCHITECTURE
+    df = pd.DataFrame(detailed_results, columns=["Comment", "Sentiment", "Confidence"])
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
+    df.to_csv(tmp.name, index=False)
+
+    return metrics_html, fig, df, tmp.name
+
+# 🎨 ENTERPRISE CSS
 custom_css = """
-body { background-color: #f7fafc; }
-.header { text-align: center; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+.gradio-container { background-color: #f8fafc !important; font-family: 'Inter', sans-serif !important; }
+.header-box { background: #003366; padding: 40px; border-radius: 0 0 24px 24px; margin: -20px -20px 40px -20px; text-align: center; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+.main-card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.primary-btn { background: #003366 !important; border: none !important; border-radius: 8px !important; padding: 10px 24px !important; font-weight: 600 !important; }
+.secondary-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; }
 """
 
-with gr.Blocks() as demo:
-    gr.HTML(f"""
-    <div class="header">
-        <h1 style="color:#003366; font-size: 2.2em; font-weight: 800; margin-bottom: 0;">SocialPulse <span style="color:#2b6cb0;">AI</span></h1>
-        <p style="color:#718096; margin-top: 5px;">Enterprise YouTube Sentiment Intelligence</p>
+with gr.Blocks(css=custom_css) as demo:
+    # 1. Top Navigation/Header
+    gr.HTML("""
+    <div class="header-box">
+        <h1 style="font-size: 32px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">SocialPulse <span style="color: #60a5fa;">AI</span></h1>
+        <p style="opacity: 0.8; font-size: 16px; margin-top: 8px;">Institutional Grade Sentiment Analysis & Audience Intelligence</p>
     </div>
     """)
 
-    with gr.Row(variant="compact"):
-        url_input = gr.Textbox(label="Video URL", placeholder="Paste link...", scale=4)
-        analyze_btn = gr.Button("Analyze", variant="primary", scale=1)
-
-    summary_area = gr.HTML("<p style='text-align:center; color:#cbd5e0;'>Ready for input...</p>")
-    
     with gr.Row():
+        with gr.Column(scale=3):
+            url_input = gr.Textbox(label="Video Source Intelligence", placeholder="Enter YouTube URL for deep analysis...", container=True)
         with gr.Column(scale=1):
-            chart_output = gr.Plot()
-            download_output = gr.File(label="CSV Export")
-        with gr.Column(scale=2):
-            table_output = gr.Dataframe(max_height=450, interactive=False)
+            analyze_btn = gr.Button("Execute Analysis", variant="primary", elem_classes="primary-btn")
 
-    analyze_btn.click(
-        analyze,
-        inputs=url_input,
-        outputs=[summary_area, chart_output, table_output, download_output]
-    )
+    # 2. Main Dashboard Metrics
+    summary_html = gr.HTML("<div style='height: 100px; border: 2px dashed #e2e8f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #94a3b8;'>Awaiting data stream...</div>")
+    
+    # 3. Data Visualization Row
+    with gr.Row():
+        with gr.Column(scale=1, elem_classes="main-card"):
+            gr.Markdown("### 📊 Audience Distribution")
+            chart_output = gr.Plot(show_label=False)
+            download_btn = gr.File(label="Export Audit Report (CSV)")
+        
+        with gr.Column(scale=2, elem_classes="main-card"):
+            gr.Markdown("### 🔍 Granular Comment Analysis")
+            table_output = gr.Dataframe(headers=["Comment", "Sentiment", "Confidence"], wrap=True, max_height=420)
+
+    analyze_btn.click(analyze, inputs=url_input, outputs=[summary_html, chart_output, table_output, download_btn])
 
 if __name__ == "__main__":
-    # GRADIO 6.0 REQUIREMENT: CSS and Theme go here!
-    demo.launch(
-        theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"),
-        css=custom_css
-    )
+    demo.launch()
