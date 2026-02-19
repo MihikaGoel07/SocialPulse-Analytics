@@ -116,7 +116,13 @@ with gr.Blocks() as demo:
             download_btn = gr.File(label="Executive Report")
         with gr.Column(elem_classes="data-card"):
             gr.Markdown("### ✨ Commentary")
-            table_output = gr.Dataframe(max_height=400)
+            # --- REPLACE THE LINE BELOW ---
+            table_output = gr.Dataframe(
+                headers=["Comment", "Sentiment", "Confidence"], 
+                wrap=True, 
+                max_height=450,
+                column_widths=["60%", "20%", "20%"]
+            )
 
     analyze_btn.click(analyze, inputs=url_input, outputs=[summary_area, chart_output, table_output, download_btn])
 
