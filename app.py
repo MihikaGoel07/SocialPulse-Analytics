@@ -8,9 +8,8 @@ import re
 import os
 import tempfile
 
-# 🔐 Load API key
+# 🔐 API & Model Setup
 API_KEY = os.getenv("YOUTUBE_API_KEY")
-
 sentiment_pipeline = None
 
 def get_model():
@@ -23,44 +22,20 @@ def get_model():
         )
     return sentiment_pipeline
 
-def extract_video_id(url):
-    regex = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
-    match = re.search(regex, url)
-    return match.group(1) if match else None
-
-def get_comments(video_url):
-    video_id = extract_video_id(video_url)
-    if not video_id or not API_KEY:
-        return []
-
-    youtube = build("youtube", "v3", developerKey=API_KEY)
-
-    try:
-        request = youtube.commentThreads().list(
-            part="snippet",
-            videoId=video_id,
-            maxResults=50,
-            textFormat="plainText"
-        )
-        response = request.execute()
-        return [item["snippet"]["topLevelComment"]["snippet"]["textDisplay"] for item in response.get("items", [])]
-    except Exception:
-        return []
+# ... [Keep your existing extract_video_id and get_comments functions here] ...
 
 def analyze(video_url):
     comments = get_comments(video_url)
     if not comments:
-        return "Error: Check URL or API Key.", None, None, None
+        return "⚠️ Error: Unable to fetch comments. Check URL or API Key.", None, None, None
 
     model = get_model()
     sentiments, detailed_results = [], []
 
     for comment in comments:
-        # Truncate to 512 for DistilBERT limits
         result = model(comment[:512])[0]
         label, score = result["label"], result["score"]
 
-        # 🧠 Neutral Logic: If confidence is low, categorize as Neutral
         if score < 0.65:
             final_sentiment = "Neutral"
         elif label == "POSITIVE":
@@ -72,57 +47,85 @@ def analyze(video_url):
         detailed_results.append([comment, final_sentiment, f"{score:.2%}"])
 
     counts = Counter(sentiments)
-    total = len(sentiments)
     pos, neg, neu = counts.get("Positive", 0), counts.get("Negative", 0), counts.get("Neutral", 0)
 
-    # Visualization
-    fig, ax = plt.subplots(figsize=(6, 4))
-    fig.patch.set_facecolor('#f8bbd0') 
-    ax.pie([pos, neg, neu], labels=["Pos", "Neg", "Neu"], autopct="%1.1f%%", colors=['#2E7D32', '#C62828', '#546E7A'])
-    ax.set_title("Sentiment Breakdown", color="#003366")
+    # 📊 Professional Chart Styling
+    plt.rcParams['font.family'] = 'sans-serif'
+    fig, ax = plt.subplots(figsize=(7, 5))
+    fig.patch.set_facecolor('#ffffff') 
+    colors = ['#2b6cb0', '#e53e3e', '#718096'] # Navy, Soft Red, Slate Gray
+    ax.pie([pos, neg, neu], labels=["Positive", "Negative", "Neutral"], 
+           autopct="%1.1f%%", startangle=140, colors=colors, pctdistance=0.85)
+    
+    # Draw a white circle in the center for a "Donut" look (more modern)
+    centre_circle = plt.Circle((0,0), 0.70, fc='white')
+    fig.gca().add_artist(centre_circle)
+    ax.axis("equal")
 
-    # Create Dataframe & Temp CSV for Download
     df = pd.DataFrame(detailed_results, columns=["Comment", "Sentiment", "Confidence"])
     temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
     df.to_csv(temp_file.name, index=False)
 
-    summary = f"📊 Total: {total} | Positive: {pos} | Negative: {neg} | Neutral: {neu}"
+    summary_html = f"""
+    <div style='display: flex; justify-content: space-around; text-align: center; color: #1a202c;'>
+        <div><p style='font-size: 12px; color: #718096;'>TOTAL</p><b style='font-size: 20px;'>{len(sentiments)}</b></div>
+        <div><p style='font-size: 12px; color: #2b6cb0;'>POSITIVE</p><b style='font-size: 20px;'>{pos}</b></div>
+        <div><p style='font-size: 12px; color: #e53e3e;'>NEGATIVE</p><b style='font-size: 20px;'>{neg}</b></div>
+        <div><p style='font-size: 12px; color: #718096;'>NEUTRAL</p><b style='font-size: 20px;'>{neu}</b></div>
+    </div>
+    """
     
-    return summary, fig, df, temp_file.name
+    return summary_html, fig, df, temp_file.name
 
-# 🎨 CUSTOM STYLING
+# 🎨 PROFESSIONAL CSS OVERHAUL
 custom_css = """
-body { background: #fce4ec; }
-.dark-blue-text { color: #003366 !important; text-align: center; }
-.gr-button-primary { background: #003366 !important; border: none !important; }
+body { background-color: #f7fafc; }
+.gradio-container { max-width: 1100px !important; margin: auto; }
+.header-container { text-align: center; padding: 30px 0; border-bottom: 1px solid #e2e8f0; margin-bottom: 30px; }
+.analyze-btn { background: #2b6cb0 !important; color: white !important; font-weight: 600 !important; border-radius: 8px !important; }
+.download-btn { border: 1px solid #e2e8f0 !important; background: white !important; }
+/* Clean up borders and shadows */
+.gr-box { border-radius: 12px !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important; }
 """
 
-with gr.Blocks(css=custom_css) as demo:
+with gr.Blocks(css=custom_css, theme=gr.themes.Soft(primary_hue="blue")) as demo:
+    
+    # Clean Header
     gr.HTML("""
-    <div style="text-align: center; padding: 10px;">
-        <h1 style="color:#003366; font-size: 2.8em; margin-bottom:0;">🌸 SocialPulse AI</h1>
-        <h3 style="color:#003366; font-weight:400; margin-top:5px;">Advanced YouTube Comment Sentiment Intelligence</h3>
-        <p style="color:#003366; font-weight:bold; opacity: 0.8;">Powered by HuggingFace Transformers</p>
+    <div class="header-container">
+        <h1 style="color:#2d3748; font-size: 2.2em; font-weight: 800; letter-spacing: -1px;">SocialPulse <span style="color:#2b6cb0;">AI</span></h1>
+        <p style="color:#718096; font-size: 1.1em; margin-top: 5px;">Enterprise YouTube Sentiment Intelligence Dashboard</p>
     </div>
     """)
 
     with gr.Row():
-        url_input = gr.Textbox(label="YouTube URL", placeholder="Paste link...")
-        analyze_btn = gr.Button("Analyze", variant="primary")
+        with gr.Column(scale=4):
+            url_input = gr.Textbox(
+                label="Video Intelligence Source", 
+                placeholder="https://www.youtube.com/watch?v=...",
+                container=True
+            )
+        with gr.Column(scale=1):
+            analyze_btn = gr.Button("Run Analysis", variant="primary", elem_classes="analyze-btn")
 
-    summary_output = gr.Textbox(label="Summary")
-    
     with gr.Row():
-        chart_output = gr.Plot(label="Chart")
-        table_output = gr.Dataframe(label="Results")
-
-    # 📂 NEW DOWNLOAD COMPONENT
-    download_output = gr.File(label="Download Full Report (CSV)")
+        with gr.Column(scale=1):
+            summary_html = gr.HTML("<p style='text-align:center; color:#718096;'>Awaiting data...</p>")
+            chart_output = gr.Plot(show_label=False)
+            download_output = gr.File(label="Export Raw Data", elem_classes="download-btn")
+        
+        with gr.Column(scale=2):
+            table_output = gr.Dataframe(
+                headers=["Comment", "Sentiment", "Confidence"],
+                datatype=["str", "str", "str"],
+                wrap=True,
+                max_height=500
+            )
 
     analyze_btn.click(
         analyze,
         inputs=url_input,
-        outputs=[summary_output, chart_output, table_output, download_output]
+        outputs=[summary_html, chart_output, table_output, download_output]
     )
 
 if __name__ == "__main__":
