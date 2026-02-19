@@ -53,32 +53,31 @@ def analyze(video_url):
     total = len(sentiments)
     p, n, neu = counts.get("Positive", 0), counts.get("Negative", 0), counts.get("Neutral", 0)
 
-    # 📊 Premium Donut Chart
-    plt.style.use('ggplot')
+    # 🌸 Girly Professional Donut Chart
+    plt.rcParams['font.family'] = 'sans-serif'
     fig, ax = plt.subplots(figsize=(6, 4))
     fig.patch.set_facecolor('#ffffff') 
-    colors = ['#003366', '#d32f2f', '#cfd8dc'] 
-    wedges, texts, autotexts = ax.pie([p, n, neu], labels=["Pos", "Neg", "Neu"], autopct='%1.1f%%', 
-                                      startangle=140, colors=colors, pctdistance=0.75, 
-                                      textprops={'color':"#455a64", 'weight':'bold'})
-    plt.setp(autotexts, size=10, weight="bold", color="white")
+    colors = ['#E91E63', '#9C27B0', '#F8BBD0'] # Chic Pink, Deep Lilac, Soft Blush
+    wedges, texts, autotexts = ax.pie([p, n, neu], labels=["Love", "Critique", "Neutral"], autopct='%1.1f%%', 
+                                      startangle=140, colors=colors, pctdistance=0.75)
+    plt.setp(autotexts, size=9, weight="bold", color="white")
     ax.add_artist(plt.Circle((0,0), 0.70, fc='white'))
     ax.axis("equal")
 
-    # 📈 Dashboard Metric Cards (HTML)
+    # 🎀 Elegant Metric Cards (HTML)
     metrics_html = f"""
-    <div style='display: flex; gap: 15px; justify-content: space-between; margin-bottom: 20px;'>
-        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
-            <p style='margin: 0; font-size: 13px; color: #64748b; font-weight: 600;'>TOTAL VOLUME</p>
-            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{total}</h2>
+    <div style='display: flex; gap: 20px; justify-content: space-between; margin-bottom: 25px;'>
+        <div style='background: white; padding: 20px; border-radius: 20px; border: 1px solid #FCE4EC; flex: 1; text-align: center; box-shadow: 0 10px 20px rgba(233,30,99,0.05);'>
+            <p style='margin: 0; font-size: 11px; color: #AD1457; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;'>Total Voice</p>
+            <h2 style='margin: 5px 0; color: #4A148C; font-size: 32px; font-family: serif;'>{total}</h2>
         </div>
-        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid #003366; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
-            <p style='margin: 0; font-size: 13px; color: #003366; font-weight: 600;'>POSITIVE REACH</p>
-            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{p}</h2>
+        <div style='background: #FCE4EC; padding: 20px; border-radius: 20px; border: 1px solid #F8BBD0; flex: 1; text-align: center;'>
+            <p style='margin: 0; font-size: 11px; color: #C2185B; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;'>Positive Vibes</p>
+            <h2 style='margin: 5px 0; color: #880E4F; font-size: 32px; font-family: serif;'>{p}</h2>
         </div>
-        <div style='background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid #d32f2f; flex: 1; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
-            <p style='margin: 0; font-size: 13px; color: #d32f2f; font-weight: 600;'>CRITICAL FEEDBACK</p>
-            <h2 style='margin: 5px 0; color: #1e293b; font-size: 28px;'>{n}</h2>
+        <div style='background: white; padding: 20px; border-radius: 20px; border: 1px solid #F3E5F5; flex: 1; text-align: center; border-right: 5px solid #9C27B0;'>
+            <p style='margin: 0; font-size: 11px; color: #7B1FA2; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;'>Critiques</p>
+            <h2 style='margin: 5px 0; color: #4A148C; font-size: 32px; font-family: serif;'>{n}</h2>
         </div>
     </div>
     """
@@ -89,43 +88,44 @@ def analyze(video_url):
 
     return metrics_html, fig, df, tmp.name
 
-# 🎨 ENTERPRISE CSS
+# 🎨 "MODERN MUSE" CSS
 custom_css = """
-.gradio-container { background-color: #f8fafc !important; font-family: 'Inter', sans-serif !important; }
-.header-box { background: #003366; padding: 40px; border-radius: 0 0 24px 24px; margin: -20px -20px 40px -20px; text-align: center; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-.main-card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-.primary-btn { background: #003366 !important; border: none !important; border-radius: 8px !important; padding: 10px 24px !important; font-weight: 600 !important; }
-.secondary-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; }
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;600&display=swap');
+.gradio-container { background-color: #FFF9FB !important; font-family: 'Inter', sans-serif !important; }
+.hero-header { background: linear-gradient(135deg, #4A148C 0%, #AD1457 100%); padding: 50px; border-radius: 0 0 40px 40px; text-align: center; color: white; margin-top: -20px; box-shadow: 0 15px 30px rgba(74,20,140,0.15); }
+.elegant-btn { background: #AD1457 !important; border: none !important; border-radius: 50px !important; color: white !important; font-weight: 600 !important; transition: all 0.3s ease !important; }
+.elegant-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(173,20,87,0.3) !important; }
+.data-card { background: white; border-radius: 24px; border: 1px solid #FCE4EC; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.02); }
 """
 
 with gr.Blocks(css=custom_css) as demo:
-    # 1. Top Navigation/Header
+    # 1. Hero Navigation
     gr.HTML("""
-    <div class="header-box">
-        <h1 style="font-size: 32px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">SocialPulse <span style="color: #60a5fa;">AI</span></h1>
-        <p style="opacity: 0.8; font-size: 16px; margin-top: 8px;">Institutional Grade Sentiment Analysis & Audience Intelligence</p>
+    <div class="hero-header">
+        <h1 style="font-family: 'Playfair Display', serif; font-size: 42px; font-style: italic; margin: 0;">SocialPulse <span style="font-weight: 400; opacity: 0.9;">Analytics</span></h1>
+        <p style="opacity: 0.8; font-size: 16px; margin-top: 10px; font-weight: 300; letter-spacing: 1px;">Where Audience Insight Meets Elegant Intelligence</p>
     </div>
     """)
 
-    with gr.Row():
+    with gr.Row(variant="panel"):
         with gr.Column(scale=3):
-            url_input = gr.Textbox(label="Video Source Intelligence", placeholder="Enter YouTube URL for deep analysis...", container=True)
+            url_input = gr.Textbox(label="Video Insight URL", placeholder="Discover the conversation behind the link...", container=True)
         with gr.Column(scale=1):
-            analyze_btn = gr.Button("Execute Analysis", variant="primary", elem_classes="primary-btn")
+            analyze_btn = gr.Button("Analyze Insights", variant="primary", elem_classes="elegant-btn")
 
-    # 2. Main Dashboard Metrics
-    summary_html = gr.HTML("<div style='height: 100px; border: 2px dashed #e2e8f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #94a3b8;'>Awaiting data stream...</div>")
+    # 2. Key Metrics
+    summary_html = gr.HTML("<div style='height: 100px; display: flex; align-items: center; justify-content: center; color: #AD1457; font-style: italic;'>Ready to unveil the data...</div>")
     
-    # 3. Data Visualization Row
+    # 3. Insights Display
     with gr.Row():
-        with gr.Column(scale=1, elem_classes="main-card"):
-            gr.Markdown("### 📊 Audience Distribution")
+        with gr.Column(scale=1, elem_classes="data-card"):
+            gr.Markdown("### 🌸 Audience Sentiment")
             chart_output = gr.Plot(show_label=False)
-            download_btn = gr.File(label="Export Audit Report (CSV)")
+            download_btn = gr.File(label="Download Executive Report")
         
-        with gr.Column(scale=2, elem_classes="main-card"):
-            gr.Markdown("### 🔍 Granular Comment Analysis")
-            table_output = gr.Dataframe(headers=["Comment", "Sentiment", "Confidence"], wrap=True, max_height=420)
+        with gr.Column(scale=2, elem_classes="data-card"):
+            gr.Markdown("### ✨ Detailed Commentary")
+            table_output = gr.Dataframe(headers=["Comment", "Sentiment", "Confidence"], wrap=True, max_height=450)
 
     analyze_btn.click(analyze, inputs=url_input, outputs=[summary_html, chart_output, table_output, download_btn])
 
