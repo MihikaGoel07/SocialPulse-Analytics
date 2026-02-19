@@ -118,47 +118,48 @@ def analyze(video_url):
 
 
 # 🎨 CLEAN DARK CARD STYLING (FIXED)
-custom_css = 
+# 🎨 CLEAN DARK CARD STYLING
+custom_css = """
 body {
     background: linear-gradient(to right, #f8bbd0, #f48fb1);
     font-family: 'Poppins', sans-serif;
 }
 
-.gr-box {
+/* Dark background only for output components */
+.gr-textbox, 
+.gr-dataframe, 
+.gr-plot {
     background-color: #111111 !important;
+    color: white !important;
     border-radius: 12px;
 }
 
-.gr-textbox,
-.gr-dataframe,
-.gr-plot {
-    color: white !important;
-}
-
+/* Button styling */
 .gr-button {
     background: linear-gradient(to right, #8e24aa, #d81b60);
     color: white !important;
     border-radius: 12px;
 }
+"""
 
 
 
 with gr.Blocks() as demo:
 
-
-    gr.Markdown(
-    <h1 style='font-weight:700; color:#0d1b2a  !important;'>
+    gr.Markdown("""
+    <h1 style="font-weight:700; color:#0d1b2a;">
         🌸 SocialPulse AI
     </h1>
     
-    <h3 style='font-weight:500; color:#0d1b2a  !important;'>
+    <h3 style="font-weight:500; color:#0d1b2a;">
         Advanced YouTube Comment Sentiment Intelligence
     </h3>
     
-    <p style='color:#0d1b2a  !important;'>
+    <p style="color:#0d1b2a;">
         Powered by HuggingFace Transformers
     </p>
-    )
+    """)
+
 
 
     url_input = gr.Textbox(
