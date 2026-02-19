@@ -145,7 +145,8 @@ body {
 """
 
 
-with gr.Blocks(css=custom_css) as demo:
+with gr.Blocks() as demo:
+
 
     gr.Markdown("""
     <h1 style='font-weight:700; color:#0d1b2a  !important;'>
@@ -181,4 +182,4 @@ with gr.Blocks(css=custom_css) as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(css=custom_css)
